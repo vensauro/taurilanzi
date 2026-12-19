@@ -16,10 +16,12 @@ use crate::mcp::schema;
 
 const GUIDE: &str = include_str!("../guide.md");
 
-/// How the keys sit on the D200, for the assistant to place them.
+/// How the keys sit on the D200/D200X, for the assistant to place them.
 const LAYOUT: &str = "15 slots in 5 columns and 3 rows. Keys 0-4 are the top row, 5-9 the \
 middle row and 10-12 the first three of the bottom row, left to right. Key 13 is the wide key \
-(452x196 px): the last two slots of the bottom row. The other keys are 196x196 px.";
+(452x196 px): the last two slots of the bottom row. The other keys are 196x196 px. On D200X, \
+keys 15-16 are physical buttons (B1/B2, no LCD) and dials 17-19 are rotary knobs (K1-K3, \
+configured with set_dial).";
 
 #[derive(Deserialize, JsonSchema)]
 pub struct PageParams {

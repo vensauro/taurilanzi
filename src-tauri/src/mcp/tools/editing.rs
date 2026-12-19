@@ -13,7 +13,7 @@ use uuid::Uuid;
 use super::context::{Answer, engine_error, json, refused, text};
 use super::ids::{Names, parse_id};
 use super::keys::prepare_key;
-use crate::config::{AppRef, Config, Position};
+use crate::config::{AppRef, Config, Dial, Position};
 use crate::engine::{Change, Gesture, KeySlot, PageChanges};
 use crate::mcp::handler::Assistant;
 
@@ -127,10 +127,19 @@ pub struct ApplyParams {
 #[derive(Deserialize, JsonSchema)]
 pub struct SetKeyParams {
     pub page: String,
-    /// 0 to 12, or 13 for the wide key.
+    /// 0 to 12, 13 for the wide key, or 15-16 for D200X physical buttons.
     pub index: u8,
     /// A `Key` (see get_schema), or null to empty the slot.
     pub key: Option<Value>,
+}
+
+#[derive(Deserialize, JsonSchema)]
+pub struct SetDialParams {
+    pub page: String,
+    /// D200X rotary knob index: 17 (K1), 18 (K2), or 19 (K3).
+    pub index: u8,
+    /// A `Dial` (`press`, `rotate_left`, `rotate_right`, `press_rotate_left`, `press_rotate_right`), or null to clear.
+    pub dial: Option<Value>,
 }
 
 #[derive(Deserialize, JsonSchema)]
@@ -212,6 +221,34 @@ impl Assistant {
             changes: vec![change],
         }))
         .await
+    }
+
+    #[tool(
+        description = "Configures a D200X rotary knob (index 17=K1, 18=K2, 19=K3) on a page, or clears it with `dial: null`. `dial` supports `press`, `rotate_left`, `rotate_right`, `press_rotate_left`, and `press_rotate_right` action arrays (including `app_volume` and `mouse_scroll`).",
+        annotations(destructive_hint = true)
+    )]
+    async fn set_dial(&self, Parameters(params): Parameters<SetDialParams>) -> Answer {
+        let page = match parse_id(&params.page, "page") {
+            Ok(page) => page,
+            Err(err) => return refused(err),
+        };
+        if !(17..=19).contains(&params.index) {
+            return refused(format!("dial index must be 17, 18, or 19 (got {})", params.index));
+        }
+        let dial: Option<Dial> = match params.dial {
+            Some(value) => match serde_json::from_value(value) {
+                Ok(dial) => Some(dial),
+                Err(err) => return refused(format!("invalid dial JSON: {err}")),
+            },
+            None => None,
+        };
+        match self.tools.engine.set_dial(page, params.index, dial).await {
+            Ok(()) => {
+                self.tools.edited(true);
+                json(json!({ "applied": true, "page": page, "index": params.index }))
+            }
+            Err(err) => engine_error(err),
+        }
     }
 
     #[tool(description = "Shows a profile on the dock. It is not an edit: undo leaves it alone.")]
