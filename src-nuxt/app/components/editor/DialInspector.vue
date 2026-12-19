@@ -1,45 +1,82 @@
 <script setup lang="ts">
 import { commands } from '~/ipc/bindings'
-import type { Action, Dial } from '~/types/engine'
+import { call } from '~/composables/useEngine'
+import type { Dial } from '~/types/engine'
 
 const props = defineProps<{ page: string, index: number }>()
 
 const { snapshot } = useEngine()
 
-const EMPTY: Dial = {
-  press: [],
-  rotate_left: [],
-  rotate_right: [],
-  press_rotate_left: [],
-  press_rotate_right: [],
+function cloneActions(list?: Dial['press']) {
+  return list ? JSON.parse(JSON.stringify(list)) : []
 }
 
-const dial = computed<Dial>(() => {
+function readDial(): Dial {
   const page = snapshot.value?.pages.find(p => p.id === props.page)
   const stored = page?.dials?.[props.index]
   return {
-    press: stored?.press ? [...stored.press] : [],
-    rotate_left: stored?.rotate_left ? [...stored.rotate_left] : [],
-    rotate_right: stored?.rotate_right ? [...stored.rotate_right] : [],
-    press_rotate_left: stored?.press_rotate_left ? [...stored.press_rotate_left] : [],
-    press_rotate_right: stored?.press_rotate_right ? [...stored.press_rotate_right] : [],
-  }
-})
-
-async function update(field: keyof Dial, actions: Action[]) {
-  const next: Dial = { ...EMPTY, ...dial.value, [field]: actions }
-  const isEmpty = !next.press?.length
-    && !next.rotate_left?.length
-    && !next.rotate_right?.length
-    && !next.press_rotate_left?.length
-    && !next.press_rotate_right?.length
-  if (isEmpty) {
-    await commands.clearDial(props.page, props.index)
-  }
-  else {
-    await commands.setDial(props.page, props.index, next)
+    press: cloneActions(stored?.press),
+    rotate_left: cloneActions(stored?.rotate_left),
+    rotate_right: cloneActions(stored?.rotate_right),
+    press_rotate_left: cloneActions(stored?.press_rotate_left),
+    press_rotate_right: cloneActions(stored?.press_rotate_right),
   }
 }
+
+const draft = ref<Dial>(readDial())
+let syncing = false
+let saveTimer: ReturnType<typeof setTimeout> | undefined
+
+// Reset draft when switching to another page or knob.
+watch(() => [props.page, props.index] as const, () => {
+  clearTimeout(saveTimer)
+  syncing = true
+  draft.value = readDial()
+  nextTick(() => {
+    syncing = false
+  })
+})
+
+async function persist(value: Dial) {
+  const next: Dial = {
+    press: value.press ?? [],
+    rotate_left: value.rotate_left ?? [],
+    rotate_right: value.rotate_right ?? [],
+    press_rotate_left: value.press_rotate_left ?? [],
+    press_rotate_right: value.press_rotate_right ?? [],
+  }
+  const isEmpty = !next.press!.length
+    && !next.rotate_left!.length
+    && !next.rotate_right!.length
+    && !next.press_rotate_left!.length
+    && !next.press_rotate_right!.length
+  try {
+    if (isEmpty) {
+      await call(commands.clearDial(props.page, props.index))
+    }
+    else {
+      await call(commands.setDial(props.page, props.index, next))
+    }
+  }
+  catch (err) {
+    console.error('Failed to save dial binding:', err)
+  }
+}
+
+// `ActionList` mutates arrays in place (push/splice/index assignment), so deep watch is required.
+watch(draft, (value) => {
+  if (syncing) {
+    return
+  }
+  clearTimeout(saveTimer)
+  saveTimer = setTimeout(() => {
+    void persist(value)
+  }, 100)
+}, { deep: true })
+
+onBeforeUnmount(() => {
+  clearTimeout(saveTimer)
+})
 
 const label = computed(() => `Knob ${props.index - 16}`)
 </script>
@@ -62,35 +99,35 @@ const label = computed(() => `Knob ${props.index - 16}`)
         <h3 class="text-xs font-medium text-muted-foreground">
           Press
         </h3>
-        <ActionList :model-value="dial.press ?? []" :page="props.page" @update:model-value="update('press', $event)" />
+        <ActionList v-model="draft.press!" :page="props.page" />
       </section>
 
       <section class="flex flex-col gap-2">
         <h3 class="text-xs font-medium text-muted-foreground">
           Rotate right (CW)
         </h3>
-        <ActionList :model-value="dial.rotate_right ?? []" :page="props.page" @update:model-value="update('rotate_right', $event)" />
+        <ActionList v-model="draft.rotate_right!" :page="props.page" />
       </section>
 
       <section class="flex flex-col gap-2">
         <h3 class="text-xs font-medium text-muted-foreground">
           Rotate left (CCW)
         </h3>
-        <ActionList :model-value="dial.rotate_left ?? []" :page="props.page" @update:model-value="update('rotate_left', $event)" />
+        <ActionList v-model="draft.rotate_left!" :page="props.page" />
       </section>
 
       <section class="flex flex-col gap-2">
         <h3 class="text-xs font-medium text-muted-foreground">
           Press + rotate right (CW)
         </h3>
-        <ActionList :model-value="dial.press_rotate_right ?? []" :page="props.page" @update:model-value="update('press_rotate_right', $event)" />
+        <ActionList v-model="draft.press_rotate_right!" :page="props.page" />
       </section>
 
       <section class="flex flex-col gap-2">
         <h3 class="text-xs font-medium text-muted-foreground">
           Press + rotate left (CCW)
         </h3>
-        <ActionList :model-value="dial.press_rotate_left ?? []" :page="props.page" @update:model-value="update('press_rotate_left', $event)" />
+        <ActionList v-model="draft.press_rotate_left!" :page="props.page" />
       </section>
     </div>
   </aside>
