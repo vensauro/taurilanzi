@@ -72,6 +72,12 @@ pub struct Dial {
     pub rotate_left: Vec<Action>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub rotate_right: Vec<Action>,
+    /// Actions run when turning left (CCW) while holding the knob down.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub press_rotate_left: Vec<Action>,
+    /// Actions run when turning right (CW) while holding the knob down.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub press_rotate_right: Vec<Action>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, specta::Type)]

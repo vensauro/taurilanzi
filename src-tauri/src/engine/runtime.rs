@@ -59,6 +59,8 @@ pub struct Engine {
     pub(super) context: actions::Context,
     pub(super) history: History,
     pub(super) gestures: Gestures,
+    /// D200X knobs currently held down, mapped to whether they were rotated while held.
+    pub(super) held_dials: BTreeMap<u8, bool>,
     /// Keys of two states now in their second one. Runtime state, like the path.
     pub(super) second_states: HashSet<(Uuid, u8)>,
     /// Something the snapshot shows changed while handling the current input.
@@ -136,6 +138,7 @@ impl Engine {
             context,
             history: History::default(),
             gestures: Gestures::default(),
+            held_dials: BTreeMap::new(),
             second_states: HashSet::new(),
             changed: false,
             last_prune: None,
@@ -895,7 +898,12 @@ impl Engine {
     }
 
     fn on_dial_press(&mut self, index: u8, pressed: bool) {
-        if !pressed {
+        if pressed {
+            self.held_dials.insert(index, false);
+            return;
+        }
+        let rotated = self.held_dials.remove(&index).unwrap_or(false);
+        if rotated {
             return;
         }
         let page = self.current_page_id();
@@ -913,15 +921,32 @@ impl Engine {
 
     fn on_dial_rotate(&mut self, index: u8, delta: i8) {
         let page = self.current_page_id();
+        let held = if let Some(rotated) = self.held_dials.get_mut(&index) {
+            *rotated = true;
+            true
+        } else {
+            false
+        };
         let Some(actions) = self
             .current_page()
             .and_then(|p| p.dials.get(&index))
-            .map(|d| {
-                if delta < 0 {
-                    d.rotate_left.clone()
-                } else {
-                    d.rotate_right.clone()
+            .map(|d| match (held, delta < 0) {
+                (true, true) => {
+                    if !d.press_rotate_left.is_empty() {
+                        d.press_rotate_left.clone()
+                    } else {
+                        d.rotate_left.clone()
+                    }
                 }
+                (true, false) => {
+                    if !d.press_rotate_right.is_empty() {
+                        d.press_rotate_right.clone()
+                    } else {
+                        d.rotate_right.clone()
+                    }
+                }
+                (false, true) => d.rotate_left.clone(),
+                (false, false) => d.rotate_right.clone(),
             })
         else {
             return;

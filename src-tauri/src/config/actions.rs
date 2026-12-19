@@ -43,6 +43,13 @@ pub enum Action {
         app: String,
         change: VolumeChange,
     },
+    /// Scrolls the mouse wheel vertically or horizontally.
+    MouseScroll {
+        direction: ScrollDirection,
+        /// Number of wheel clicks (`1` by default).
+        #[serde(default = "default_scroll_amount")]
+        amount: u8,
+    },
     /// A line on the canvas from this key to a page of the same profile.
     OpenPage {
         page: Uuid,
@@ -136,6 +143,19 @@ pub struct KeyCombo {
     pub option: bool,
     #[serde(default)]
     pub control: bool,
+}
+
+fn default_scroll_amount() -> u8 {
+    1
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(rename_all = "snake_case")]
+pub enum ScrollDirection {
+    Up,
+    Down,
+    Left,
+    Right,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, specta::Type)]

@@ -14,7 +14,7 @@ pub mod rules;
 mod store;
 mod widgets;
 
-pub use actions::{Action, KeyCombo, MediaKey, SoundMode, VolumeChange};
+pub use actions::{Action, KeyCombo, MediaKey, ScrollDirection, SoundMode, VolumeChange};
 pub use assets::{AssetStore, SoundFormat};
 pub use defaults::{back_key, first_run};
 pub use hass::{

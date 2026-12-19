@@ -36,3 +36,7 @@ pub fn media_key(_key: MediaKey) -> Result<(), ActionError> {
 pub fn app_volume(_app: &str, _change: crate::config::VolumeChange) -> Result<(), ActionError> {
     Err(ActionError::Unsupported)
 }
+
+pub fn mouse_scroll(_direction: crate::config::ScrollDirection, _amount: u8) -> Result<(), ActionError> {
+    Err(ActionError::Unsupported)
+}
