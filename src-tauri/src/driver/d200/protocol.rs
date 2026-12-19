@@ -52,6 +52,62 @@ pub mod inbound {
     pub const DEVICE_INFO: u16 = 0x0303;
 }
 
+pub mod input_type {
+    pub const BUTTON: u8 = 0x01;
+    pub const ENCODER: u8 = 0x02;
+}
+
+pub mod input_action {
+    pub const RELEASE: u8 = 0x00;
+    pub const PRESS: u8 = 0x01;
+    pub const TURN_LEFT: u8 = 0x02;
+    pub const TURN_RIGHT: u8 = 0x03;
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum InputEvent {
+    Key { index: u8, pressed: bool },
+    DialPress { index: u8, pressed: bool },
+    DialRotate { index: u8, delta: i8 },
+}
+
+/// Parses an `inbound::KEY` (`0x0101`) payload: `[_, index, type, action, ...]`.
+/// D200X physical buttons report `type = 0x01` at indices `0x0f`/`0x10`;
+/// rotary encoders report `type = 0x02` at indices `0x11`–`0x13`.
+pub fn parse_input(payload: &[u8]) -> Option<InputEvent> {
+    if payload.len() < 4 {
+        return None;
+    }
+    let index = payload[1];
+    let kind = payload[2];
+    let action = payload[3];
+    match (kind, action) {
+        (input_type::ENCODER, input_action::TURN_LEFT) => {
+            Some(InputEvent::DialRotate { index, delta: -1 })
+        }
+        (input_type::ENCODER, input_action::TURN_RIGHT) => {
+            Some(InputEvent::DialRotate { index, delta: 1 })
+        }
+        (input_type::ENCODER, input_action::PRESS) => Some(InputEvent::DialPress {
+            index,
+            pressed: true,
+        }),
+        (input_type::ENCODER, input_action::RELEASE) => Some(InputEvent::DialPress {
+            index,
+            pressed: false,
+        }),
+        (input_type::BUTTON, input_action::PRESS) => Some(InputEvent::Key {
+            index,
+            pressed: true,
+        }),
+        (input_type::BUTTON, input_action::RELEASE) => Some(InputEvent::Key {
+            index,
+            pressed: false,
+        }),
+        _ => None,
+    }
+}
+
 /// Parses a report read from the device. The dock always sends single-report messages.
 pub fn decode(report: &[u8]) -> Option<Inbound> {
     if report.len() < HEADER_SIZE || report[..2] != MAGIC {
@@ -124,5 +180,54 @@ mod tests {
     #[test]
     fn rejects_reports_without_magic() {
         assert!(decode(&[0u8; REPORT_SIZE]).is_none());
+    }
+
+    #[test]
+    fn parses_d200x_buttons_and_dials() {
+        // Physical button 1 press / release
+        assert_eq!(
+            parse_input(&[0x01, 0x0f, 0x01, 0x01]),
+            Some(InputEvent::Key {
+                index: 0x0f,
+                pressed: true
+            })
+        );
+        assert_eq!(
+            parse_input(&[0x01, 0x10, 0x01, 0x00]),
+            Some(InputEvent::Key {
+                index: 0x10,
+                pressed: false
+            })
+        );
+        // Dial 1–3 rotate left / right / press / release
+        assert_eq!(
+            parse_input(&[0x01, 0x11, 0x02, 0x02]),
+            Some(InputEvent::DialRotate {
+                index: 0x11,
+                delta: -1
+            })
+        );
+        assert_eq!(
+            parse_input(&[0x01, 0x12, 0x02, 0x03]),
+            Some(InputEvent::DialRotate {
+                index: 0x12,
+                delta: 1
+            })
+        );
+        assert_eq!(
+            parse_input(&[0x01, 0x13, 0x02, 0x01]),
+            Some(InputEvent::DialPress {
+                index: 0x13,
+                pressed: true
+            })
+        );
+        assert_eq!(
+            parse_input(&[0x01, 0x13, 0x02, 0x00]),
+            Some(InputEvent::DialPress {
+                index: 0x13,
+                pressed: false
+            })
+        );
+        assert_eq!(parse_input(&[0x01, 0x11]), None);
     }
 }

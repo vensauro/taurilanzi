@@ -27,6 +27,8 @@ pub enum Event {
     Connected(DeviceInfo),
     Disconnected,
     Key { index: u8, pressed: bool },
+    DialPress { index: u8, pressed: bool },
+    DialRotate { index: u8, delta: i8 },
 }
 
 enum Request {
@@ -332,11 +334,18 @@ impl Worker {
             return;
         };
         match message.command {
-            inbound::KEY if message.payload.len() >= 4 => {
-                let index = message.payload[1];
-                let pressed = message.payload[3] == 1;
-                let _ = self.events.send(Event::Key { index, pressed });
-            }
+            inbound::KEY => match protocol::parse_input(&message.payload) {
+                Some(protocol::InputEvent::Key { index, pressed }) => {
+                    let _ = self.events.send(Event::Key { index, pressed });
+                }
+                Some(protocol::InputEvent::DialPress { index, pressed }) => {
+                    let _ = self.events.send(Event::DialPress { index, pressed });
+                }
+                Some(protocol::InputEvent::DialRotate { index, delta }) => {
+                    let _ = self.events.send(Event::DialRotate { index, delta });
+                }
+                None => debug!("ignored d200 input payload"),
+            },
             // The dock may answer the info request more than once per connection.
             inbound::DEVICE_INFO if !self.announced => match parse_device_info(&message.payload) {
                 Some(device_info) => {

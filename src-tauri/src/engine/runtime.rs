@@ -259,6 +259,30 @@ impl Engine {
                 self.emit(EngineEvent::Key { index, pressed });
                 self.on_key(index, pressed);
             }
+            Event::DialPress { index, pressed } => {
+                self.activity.touch();
+                if self.paused {
+                    return;
+                }
+                if !self.screen.showing_keys() {
+                    if pressed {
+                        self.press_while_away();
+                    }
+                    return;
+                }
+                log::debug!("d200x dial press: index={index:#04x} pressed={pressed}");
+            }
+            Event::DialRotate { index, delta } => {
+                self.activity.touch();
+                if self.paused {
+                    return;
+                }
+                if !self.screen.showing_keys() {
+                    self.press_while_away();
+                    return;
+                }
+                log::debug!("d200x dial rotate: index={index:#04x} delta={delta}");
+            }
         }
     }
 

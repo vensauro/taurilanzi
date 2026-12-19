@@ -7,6 +7,18 @@ pub const KEY_COUNT: u8 = 13;
 /// The wide key spans two cells at column 3, row 2 and reports index 13.
 pub const WIDE_KEY: u8 = 13;
 
+/// D200X physical buttons and rotary encoders (no LCD surface).
+#[allow(dead_code)]
+pub const PHYSICAL_BUTTON_1: u8 = 0x0f;
+#[allow(dead_code)]
+pub const PHYSICAL_BUTTON_2: u8 = 0x10;
+#[allow(dead_code)]
+pub const DIAL_1: u8 = 0x11;
+#[allow(dead_code)]
+pub const DIAL_2: u8 = 0x12;
+#[allow(dead_code)]
+pub const DIAL_3: u8 = 0x13;
+
 pub const KEY_SIZE: (u32, u32) = (196, 196);
 /// The panel is 1220x708: 196 px keys with 60 px gaps. The wide key covers two keys and the
 /// gap between them; the firmware stretches whatever it gets to this size.
