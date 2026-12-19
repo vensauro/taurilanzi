@@ -1189,7 +1189,11 @@ impl Engine {
 }
 
 pub(super) fn check_index(index: u8) -> Result<(), CommandError> {
-    if index < KEY_COUNT || index == WIDE_KEY {
+    if index < KEY_COUNT
+        || index == WIDE_KEY
+        || index == crate::driver::d200::PHYSICAL_BUTTON_1
+        || index == crate::driver::d200::PHYSICAL_BUTTON_2
+    {
         Ok(())
     } else {
         Err(CommandError::InvalidKey(index))
