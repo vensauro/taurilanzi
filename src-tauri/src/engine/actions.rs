@@ -331,6 +331,7 @@ mod tests {
                 id: Uuid::new_v4(),
                 name: format!("P{i}"),
                 keys: BTreeMap::new(),
+                dials: BTreeMap::new(),
                 position: Position::default(),
             })
             .collect();

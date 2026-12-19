@@ -152,6 +152,12 @@ pub enum Command {
         key: Option<Key>,
         reply: Done,
     },
+    SetDial {
+        page: Uuid,
+        index: u8,
+        dial: Option<crate::config::Dial>,
+        reply: Done,
+    },
     SetDevice {
         settings: DeviceSettings,
         reply: Done,

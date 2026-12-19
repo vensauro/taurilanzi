@@ -3,6 +3,8 @@ const COMMANDS: &[&str] = &[
     "get_state",
     "set_key",
     "clear_key",
+    "set_dial",
+    "clear_dial",
     "move_key",
     "copy_key",
     "duplicate_key",

@@ -254,6 +254,7 @@ mod tests {
             id: Uuid::new_v4(),
             name: "Inicio".into(),
             keys: BTreeMap::new(),
+            dials: BTreeMap::new(),
             position: Position::default(),
         };
         Profile {

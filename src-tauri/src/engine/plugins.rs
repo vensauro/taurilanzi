@@ -1208,6 +1208,7 @@ mod tests {
             id: Uuid::new_v4(),
             name: name.into(),
             keys: BTreeMap::new(),
+            dials: BTreeMap::new(),
             position: Position::default(),
         }
     }

@@ -313,6 +313,29 @@ impl Engine {
             }
             // Only what comes from outside is held to what the settings offer: sync brings what
             // other computers saved, and Home Assistant any brightness.
+            Command::SetDial {
+                page,
+                index,
+                dial,
+                reply,
+            } => {
+                let result = (|| -> Result<(), CommandError> {
+                    let target = self
+                        .owner_mut(page)?
+                        .page_mut(page)
+                        .ok_or(CommandError::UnknownPage(page))?;
+                    match dial {
+                        Some(d) => {
+                            target.dials.insert(index, d);
+                        }
+                        None => {
+                            target.dials.remove(&index);
+                        }
+                    }
+                    self.save()
+                })();
+                let _ = reply.send(result);
+            }
             Command::SetDevice { settings, reply } => {
                 let result = rules::check_device(&settings, &self.config.device)
                     .map_err(CommandError::from)

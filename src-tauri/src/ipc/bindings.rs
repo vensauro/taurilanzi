@@ -14,6 +14,8 @@ pub fn builder() -> tauri_specta::Builder<Wry> {
             commands::get_state,
             commands::set_key,
             commands::clear_key,
+            commands::set_dial,
+            commands::clear_dial,
             commands::move_key,
             commands::copy_key,
             commands::duplicate_key,

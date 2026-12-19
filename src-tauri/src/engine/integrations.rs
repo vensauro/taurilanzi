@@ -157,6 +157,7 @@ mod tests {
             id: Uuid::new_v4(),
             name: "Inicio".into(),
             keys: BTreeMap::from([(0, key)]),
+            dials: BTreeMap::new(),
             position: Position::default(),
         };
         let config = Config {

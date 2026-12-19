@@ -5,6 +5,8 @@ permissions = [
   "allow-get-state",
   "allow-set-key",
   "allow-clear-key",
+  "allow-set-dial",
+  "allow-clear-dial",
   "allow-move-key",
   "allow-copy-key",
   "allow-duplicate-key",

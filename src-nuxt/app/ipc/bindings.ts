@@ -11,6 +11,8 @@ export const commands = {
 	setKey: (page: string, index: number, key: Key) => typedError<null, IpcError>(__TAURI_INVOKE("set_key", { page, index, key })),
 	/**  Removes the key, and with it the line that leaves from it. */
 	clearKey: (page: string, index: number) => typedError<null, IpcError>(__TAURI_INVOKE("clear_key", { page, index })),
+	setDial: (page: string, index: number, dial: Dial) => typedError<null, IpcError>(__TAURI_INVOKE("set_dial", { page, index, dial })),
+	clearDial: (page: string, index: number) => typedError<null, IpcError>(__TAURI_INVOKE("clear_dial", { page, index })),
 	moveKey: (from: KeySlot, to: KeySlot) => typedError<null, IpcError>(__TAURI_INVOKE("move_key", { from, to })),
 	/**  Replaces whatever is at `to` with a copy of the key at `from`. */
 	copyKey: (from: KeySlot, to: KeySlot) => typedError<null, IpcError>(__TAURI_INVOKE("copy_key", { from, to })),
@@ -190,6 +192,14 @@ enter?: boolean;
  *  cannot be typed with the current keyboard layout.
  */
 paste?: boolean } | { type: "hotkey"; keys: KeyCombo } | { type: "media"; key: MediaKey } | 
+/**  Adjusts or toggles mute on a specific running app's audio session. */
+{ type: "app_volume"; 
+/**  Process executable name, e.g. `"discord.exe"` or `"spotify.exe"`. */
+app: string; change: VolumeChange } | 
+/**  Scrolls the mouse wheel vertically or horizontally. */
+{ type: "mouse_scroll"; direction: ScrollDirection; 
+/**  Number of wheel clicks (`1` by default). */
+amount?: number } | 
 /**  A line on the canvas from this key to a page of the same profile. */
 { type: "open_page"; page: string; 
 /**  Points the user added to steer the line across the canvas. */
@@ -388,6 +398,17 @@ export type DeviceSettings = {
 	brightness: number,
 	/**  `0` disables sleep. */
 	sleep_minutes: number,
+};
+
+/**  Bindings for a D200X rotary encoder (indices 17–19). */
+export type Dial = {
+	press?: Action[],
+	rotate_left?: Action[],
+	rotate_right?: Action[],
+	/**  Actions run when turning left (CCW) while holding the knob down. */
+	press_rotate_left?: Action[],
+	/**  Actions run when turning right (CW) while holding the knob down. */
+	press_rotate_right?: Action[],
 };
 
 export type ErrorKind = "not_found" | "invalid" | "conflict" | 
@@ -873,6 +894,8 @@ export type Page = {
 	name: string,
 	/**  Keyed by key index; the wide key is index 13. */
 	keys: { [key in number]: Key },
+	/**  D200X rotary encoder bindings, keyed by dial index (17–19). */
+	dials?: { [key in number]: Dial },
 	/**  Where the page sits on its profile's canvas. */
 	position: Position,
 };
@@ -1036,6 +1059,8 @@ export type ScreensaverSettings = {
 	brightness?: number,
 };
 
+export type ScrollDirection = "up" | "down" | "left" | "right";
+
 export type Security = {
 	/**  What the store's scanner found: `clean`, `findings` or nothing known. */
 	status: string,
@@ -1128,6 +1153,14 @@ export type UpdateOffered = UpdateOffer | null;
 export type Usage = "cpu" | "memory";
 
 export type VerticalPosition = "top" | "middle" | "bottom";
+
+export type VolumeChange = 
+/**  Steps volume up or down by `step` percent (e.g. `5` or `-5`). */
+{ kind: "step"; step: number } | 
+/**  Sets volume to an exact percentage `0..=100`. */
+{ kind: "set"; level: number } | 
+/**  Toggles mute on the app's audio session. */
+{ kind: "mute_toggle" };
 
 /**
  *  Live content drawn on a key and redrawn while it is on the dock. Any key can hold one; the

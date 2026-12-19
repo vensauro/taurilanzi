@@ -187,5 +187,73 @@ const delaySeconds = computed({
     </div>
 
     <SoundFields v-else-if="action.type === 'play_sound'" :model-value="action" @update:model-value="action = $event" />
+
+    <div v-else-if="action.type === 'app_volume'" class="flex flex-col gap-2">
+      <Input
+        :model-value="action.app"
+        placeholder="discord.exe, spotify.exe…"
+        aria-label="App executable"
+        @update:model-value="patch({ app: String($event) })"
+      />
+      <Select
+        :model-value="action.change.kind"
+        @update:model-value="selected($event, kind => patch({ change: kind === 'mute_toggle' ? { kind } : kind === 'set' ? { kind, level: 50 } : { kind, step: 5 } }))"
+      >
+        <SelectTrigger class="w-full" aria-label="Volume action">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="step">Step volume (%)</SelectItem>
+          <SelectItem value="set">Set volume (%)</SelectItem>
+          <SelectItem value="mute_toggle">Toggle mute</SelectItem>
+        </SelectContent>
+      </Select>
+      <Input
+        v-if="action.change.kind === 'step'"
+        :model-value="action.change.step"
+        type="number"
+        min="-100"
+        max="100"
+        class="h-8 w-24 text-right"
+        aria-label="Step percent"
+        @update:model-value="patch({ change: { kind: 'step', step: Math.max(-100, Math.min(100, Math.round(Number($event) || 0))) } })"
+      />
+      <Input
+        v-else-if="action.change.kind === 'set'"
+        :model-value="action.change.level"
+        type="number"
+        min="0"
+        max="100"
+        class="h-8 w-24 text-right"
+        aria-label="Volume level"
+        @update:model-value="patch({ change: { kind: 'set', level: Math.max(0, Math.min(100, Math.round(Number($event) || 0))) } })"
+      />
+    </div>
+
+    <div v-else-if="action.type === 'mouse_scroll'" class="flex items-center gap-2">
+      <Select
+        :model-value="action.direction"
+        @update:model-value="selected($event, direction => patch({ direction }))"
+      >
+        <SelectTrigger class="flex-1" aria-label="Scroll direction">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="up">Scroll up</SelectItem>
+          <SelectItem value="down">Scroll down</SelectItem>
+          <SelectItem value="left">Scroll left</SelectItem>
+          <SelectItem value="right">Scroll right</SelectItem>
+        </SelectContent>
+      </Select>
+      <Input
+        :model-value="action.amount ?? 1"
+        type="number"
+        min="1"
+        max="20"
+        class="h-8 w-20 text-right"
+        aria-label="Scroll ticks"
+        @update:model-value="patch({ amount: Math.max(1, Math.min(20, Math.round(Number($event) || 1))) })"
+      />
+    </div>
   </div>
 </template>

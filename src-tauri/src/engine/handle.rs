@@ -103,6 +103,21 @@ impl EngineHandle {
         .await?
     }
 
+    pub async fn set_dial(
+        &self,
+        page: Uuid,
+        index: u8,
+        dial: Option<crate::config::Dial>,
+    ) -> Result<(), CommandError> {
+        self.ask(|reply| Command::SetDial {
+            page,
+            index,
+            dial,
+            reply,
+        })
+        .await?
+    }
+
     pub async fn set_device(&self, settings: DeviceSettings) -> Result<(), CommandError> {
         self.ask(|reply| Command::SetDevice { settings, reply })
             .await?

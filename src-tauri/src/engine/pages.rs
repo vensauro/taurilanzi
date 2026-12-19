@@ -353,6 +353,7 @@ mod tests {
             id: Uuid::new_v4(),
             name: "Página".into(),
             keys: keys.into_iter().map(|i| (i, empty_key())).collect(),
+            dials: BTreeMap::new(),
             position: Position::default(),
         }
     }

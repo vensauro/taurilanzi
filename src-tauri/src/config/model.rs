@@ -440,6 +440,7 @@ mod tests {
                 id: Uuid::nil(),
                 name: String::new(),
                 keys: BTreeMap::from([(0, key)]),
+                dials: BTreeMap::new(),
                 position: Position::default(),
             }],
             apps: Vec::new(),
@@ -484,6 +485,7 @@ mod tests {
                     second_state: None,
                 },
             )]),
+            dials: BTreeMap::new(),
             position: Position { x: 40.0, y: -20.0 },
         };
         let profile = Profile {

@@ -63,14 +63,17 @@ const onDock = computed(() => snapshot.value?.path.at(-1) === props.page)
         </button>
       </div>
       <div class="flex items-center gap-4">
-        <div
+        <button
           v-for="idx in DIALS"
           :key="idx"
-          class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white/20 bg-gradient-to-b from-zinc-700 to-zinc-900 text-[10px] font-medium text-zinc-300 shadow-inner"
+          type="button"
+          class="flex h-9 w-9 items-center justify-center rounded-full border-2 border-white/20 bg-gradient-to-b from-zinc-700 to-zinc-900 text-[10px] font-medium text-zinc-300 shadow-inner transition hover:border-white/50 hover:text-white"
+          :class="props.selected === idx ? 'ring-2 ring-sky-400' : ''"
           :title="`Knob ${idx - 16}`"
+          @click="emit('select', idx)"
         >
           K{{ idx - 16 }}
-        </div>
+        </button>
       </div>
     </div>
   </div>

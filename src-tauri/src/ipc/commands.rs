@@ -38,6 +38,23 @@ pub async fn clear_key(engine: State<'_, EngineHandle>, page: Uuid, index: u8) -
 
 #[tauri::command]
 #[specta::specta]
+pub async fn set_dial(
+    engine: State<'_, EngineHandle>,
+    page: Uuid,
+    index: u8,
+    dial: crate::config::Dial,
+) -> Result<()> {
+    Ok(engine.set_dial(page, index, Some(dial)).await?)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn clear_dial(engine: State<'_, EngineHandle>, page: Uuid, index: u8) -> Result<()> {
+    Ok(engine.set_dial(page, index, None).await?)
+}
+
+#[tauri::command]
+#[specta::specta]
 pub async fn move_key(engine: State<'_, EngineHandle>, from: KeySlot, to: KeySlot) -> Result<()> {
     Ok(engine.move_key(from, to).await?)
 }

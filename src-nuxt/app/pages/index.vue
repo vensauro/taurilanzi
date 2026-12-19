@@ -17,7 +17,8 @@ watch(() => snapshot.value?.home_page, (home) => {
   <main class="relative min-w-0 flex-1">
     <PageCanvas />
   </main>
-  <KeyInspector :target="selection" />
+  <DialInspector v-if="selection && selection.index >= 17 && selection.index <= 19" :page="selection.page" :index="selection.index" />
+  <KeyInspector v-else :target="selection" />
   <KeyDragGhost />
   <ReplaceKeyDialog />
 </template>
