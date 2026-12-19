@@ -270,7 +270,7 @@ impl Engine {
                     }
                     return;
                 }
-                log::debug!("d200x dial press: index={index:#04x} pressed={pressed}");
+                self.on_dial_press(index, pressed);
             }
             Event::DialRotate { index, delta } => {
                 self.activity.touch();
@@ -281,7 +281,7 @@ impl Engine {
                     self.press_while_away();
                     return;
                 }
-                log::debug!("d200x dial rotate: index={index:#04x} delta={delta}");
+                self.on_dial_rotate(index, delta);
             }
         }
     }
@@ -891,6 +891,43 @@ impl Engine {
                     Err(err) => warn!("key {index} could not be drawn: {err}"),
                 }
             }
+        }
+    }
+
+    fn on_dial_press(&mut self, index: u8, pressed: bool) {
+        if !pressed {
+            return;
+        }
+        let page = self.current_page_id();
+        let Some(actions) = self
+            .current_page()
+            .and_then(|p| p.dials.get(&index))
+            .map(|d| d.press.clone())
+        else {
+            return;
+        };
+        if !actions.is_empty() {
+            self.run_actions(actions, KeySlot { page, index });
+        }
+    }
+
+    fn on_dial_rotate(&mut self, index: u8, delta: i8) {
+        let page = self.current_page_id();
+        let Some(actions) = self
+            .current_page()
+            .and_then(|p| p.dials.get(&index))
+            .map(|d| {
+                if delta < 0 {
+                    d.rotate_left.clone()
+                } else {
+                    d.rotate_right.clone()
+                }
+            })
+        else {
+            return;
+        };
+        if !actions.is_empty() {
+            self.run_actions(actions, KeySlot { page, index });
         }
     }
 

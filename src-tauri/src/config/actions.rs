@@ -37,6 +37,12 @@ pub enum Action {
     Media {
         key: MediaKey,
     },
+    /// Adjusts or toggles mute on a specific running app's audio session.
+    AppVolume {
+        /// Process executable name, e.g. `"discord.exe"` or `"spotify.exe"`.
+        app: String,
+        change: VolumeChange,
+    },
     /// A line on the canvas from this key to a page of the same profile.
     OpenPage {
         page: Uuid,
@@ -130,6 +136,17 @@ pub struct KeyCombo {
     pub option: bool,
     #[serde(default)]
     pub control: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum VolumeChange {
+    /// Steps volume up or down by `step` percent (e.g. `5` or `-5`).
+    Step { step: i8 },
+    /// Sets volume to an exact percentage `0..=100`.
+    Set { level: u8 },
+    /// Toggles mute on the app's audio session.
+    MuteToggle,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, specta::Type)]

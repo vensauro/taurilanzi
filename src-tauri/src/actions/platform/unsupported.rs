@@ -32,3 +32,7 @@ pub fn type_text(_text: &str, _enter: bool, _paste: bool) -> Result<(), ActionEr
 pub fn media_key(_key: MediaKey) -> Result<(), ActionError> {
     Err(ActionError::Unsupported)
 }
+
+pub fn app_volume(_app: &str, _change: crate::config::VolumeChange) -> Result<(), ActionError> {
+    Err(ActionError::Unsupported)
+}

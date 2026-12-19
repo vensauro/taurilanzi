@@ -63,12 +63,26 @@ pub struct Profile {
     pub apps: Vec<AppRef>,
 }
 
+/// Bindings for a D200X rotary encoder (indices 17–19).
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, specta::Type)]
+pub struct Dial {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub press: Vec<Action>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rotate_left: Vec<Action>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub rotate_right: Vec<Action>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, specta::Type)]
 pub struct Page {
     pub id: Uuid,
     pub name: String,
     /// Keyed by key index; the wide key is index 13.
     pub keys: BTreeMap<u8, Key>,
+    /// D200X rotary encoder bindings, keyed by dial index (17–19).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub dials: BTreeMap<u8, Dial>,
     /// Where the page sits on its profile's canvas.
     pub position: Position,
 }
@@ -80,6 +94,8 @@ struct StoredPage {
     name: String,
     keys: BTreeMap<u8, Key>,
     #[serde(default)]
+    dials: BTreeMap<u8, Dial>,
+    #[serde(default)]
     position: Position,
 }
 
@@ -89,12 +105,14 @@ impl<'de> Deserialize<'de> for Page {
             id,
             name,
             keys,
+            dials,
             position,
         } = StoredPage::deserialize(deserializer)?;
         Ok(Self {
             id,
             name,
             keys,
+            dials,
             position,
         })
     }

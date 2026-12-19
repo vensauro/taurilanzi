@@ -33,6 +33,7 @@ impl Engine {
             id: ids.home.unwrap_or_else(Uuid::new_v4),
             name: tr!("profiles.homePage").into(),
             keys: BTreeMap::new(),
+            dials: BTreeMap::new(),
             position: Position::default(),
         };
         let name = name

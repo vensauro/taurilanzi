@@ -79,6 +79,7 @@ pub fn first_run(assets: &AssetStore) -> io::Result<Config> {
         id: Uuid::new_v4(),
         name: tr!("defaults.homePage").into(),
         keys,
+        dials: BTreeMap::new(),
         position: Position::default(),
     };
     let profile = Profile {

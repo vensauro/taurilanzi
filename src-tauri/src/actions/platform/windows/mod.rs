@@ -1,9 +1,11 @@
+mod app_volume;
 mod apps;
 mod brightness;
 mod keyboard;
 mod media;
 mod scancodes;
 
+pub use app_volume::app_volume;
 pub use apps::{close_app, open};
 pub use keyboard::{press_combo, type_text};
 pub use media::media_key;

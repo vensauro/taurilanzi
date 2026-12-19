@@ -49,7 +49,11 @@ pub fn build(
 
     let indices: Vec<u8> = match scope {
         Scope::Full => (0..KEY_COUNT).chain([WIDE_KEY]).collect(),
-        Scope::Partial => images.keys().copied().collect(),
+        Scope::Partial => images
+            .keys()
+            .copied()
+            .filter(|&i| i < KEY_COUNT || i == WIDE_KEY)
+            .collect(),
     };
     for index in indices {
         let entry = match images.get(&index) {

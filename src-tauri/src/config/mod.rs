@@ -14,7 +14,7 @@ pub mod rules;
 mod store;
 mod widgets;
 
-pub use actions::{Action, KeyCombo, MediaKey, SoundMode};
+pub use actions::{Action, KeyCombo, MediaKey, SoundMode, VolumeChange};
 pub use assets::{AssetStore, SoundFormat};
 pub use defaults::{back_key, first_run};
 pub use hass::{
@@ -28,7 +28,7 @@ pub use known_plugins::KnownPlugin;
 pub use linked_apps::AppRef;
 #[cfg_attr(not(test), allow(unused_imports))]
 pub use model::{
-    Appearance, Config, DeviceSettings, Key, KeyState, LayerConfig, Page, Position, Profile,
+    Appearance, Config, DeviceSettings, Dial, Key, KeyState, LayerConfig, Page, Position, Profile,
     SCHEMA_VERSION, assets_in,
 };
 pub use navigation::Navigation;

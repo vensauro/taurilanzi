@@ -43,6 +43,7 @@ impl Engine {
                 .filter(|n| !n.is_empty())
                 .unwrap_or_else(|| trf!("pages.numbered", number = profile.pages.len() + 1)),
             keys: BTreeMap::from([(BACK_KEY, back)]),
+            dials: BTreeMap::new(),
             position,
         };
         let id = page.id;
@@ -88,6 +89,7 @@ impl Engine {
             id: copy_id.unwrap_or_else(Uuid::new_v4),
             name: clean_name(&trf!("pages.copy", name = original.name)),
             keys: original.keys.clone(),
+            dials: original.dials.clone(),
             position: Position {
                 x: original.position.x + COPY_OFFSET,
                 y: original.position.y + COPY_OFFSET,

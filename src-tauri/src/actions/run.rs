@@ -38,6 +38,7 @@ pub fn run(action: &Action, context: &Context) -> Result<(), ActionError> {
         Action::TypeText { text, enter, paste } => platform::type_text(text, *enter, *paste),
         Action::Hotkey { keys } => platform::press_combo(keys),
         Action::Media { key } => platform::media_key(*key),
+        Action::AppVolume { app, change } => platform::app_volume(app, *change),
         Action::Delay { ms } => {
             thread::sleep(Duration::from_millis(u64::from(*ms)));
             Ok(())
